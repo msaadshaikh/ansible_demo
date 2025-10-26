@@ -1,0 +1,34 @@
+---
+# Development environment variables
+environment: development
+ansible_become: yes
+ansible_become_method: sudo
+
+# Application configuration
+app_name: "webapp-dev"
+app_version: "latest"
+app_user: "webapp"
+app_group: "webapp"
+app_port: 8080
+app_home: "/opt/{{ app_name }}"
+
+# Web server configuration
+web_server: "nginx"
+web_port: 80
+web_ssl_port: 443
+document_root: "/var/www/{{ app_name }}"
+
+# Database configuration
+db_host: "localhost"
+db_name: "webapp_dev"
+db_user: "webapp_dev"
+db_port: 3306
+
+# Security settings (relaxed for development)
+firewall_enabled: false
+ssl_enabled: false
+log_level: "debug"
+
+# Development specific
+debug_mode: true
+hot_reload: true

@@ -1,0 +1,41 @@
+---
+# Production environment variables
+environment: production
+ansible_become: yes
+ansible_become_method: sudo
+
+# Application configuration
+app_name: "webapp"
+app_version: "1.0.0"
+app_user: "webapp"
+app_group: "webapp"
+app_port: 8080
+app_home: "/opt/{{ app_name }}"
+
+# Web server configuration
+web_server: "nginx"
+web_port: 80
+web_ssl_port: 443
+document_root: "/var/www/{{ app_name }}"
+
+# Database configuration
+db_host: "192.168.30.104"
+db_name: "webapp_prod"
+db_user: "webapp_user"
+db_port: 3306
+
+# Security settings
+firewall_enabled: true
+ssl_enabled: true
+ssl_cert_path: "/etc/ssl/certs/{{ app_name }}.crt"
+ssl_key_path: "/etc/ssl/private/{{ app_name }}.key"
+
+# Backup configuration
+backup_enabled: true
+backup_retention_days: 30
+backup_path: "/backup/{{ app_name }}"
+
+# Monitoring
+monitoring_enabled: true
+log_level: "info"
+metrics_port: 9090

@@ -1,12 +1,21 @@
 [dev]
-192.168.30.102
+192.168.30.102 ansible_user=devops ansible_ssh_private_key_file=~/.ssh/id_rsa
 
 [prod]
-
-192.168.30.103
+192.168.30.103 ansible_user=ansible ansible_ssh_private_key_file=~/.ssh/prod_key
 
 [balancers]
-192.168.99.31
-192.168.99.34
+192.168.99.31 ansible_user=haproxy ansible_ssh_private_key_file=~/.ssh/lb_key
+192.168.99.34 ansible_user=haproxy ansible_ssh_private_key_file=~/.ssh/lb_key
+
+[webservers:children]
+prod
+
+[database]
+192.168.30.104 ansible_user=dbadmin ansible_ssh_private_key_file=~/.ssh/db_key
+
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
 
 

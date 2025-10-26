@@ -1,0 +1,26 @@
+---
+# Global variables for all hosts
+timezone: "UTC"
+ntp_servers:
+  - "0.pool.ntp.org"
+  - "1.pool.ntp.org"
+  - "2.pool.ntp.org"
+
+# Common packages
+common_packages:
+  - htop
+  - curl
+  - wget
+  - vim
+  - git
+  - rsync
+  - unzip
+
+# Security defaults
+ssh_port: 22
+fail2ban_enabled: true
+automatic_updates: true
+
+# Logging configuration
+rsyslog_server: "192.168.30.110"
+log_retention_days: 90

@@ -1,0 +1,16 @@
+---
+# webapp_deploy/handlers/main.yml
+- name: restart nginx
+  systemd:
+    name: nginx
+    state: restarted
+
+- name: restart supervisor
+  systemd:
+    name: supervisor
+    state: restarted
+
+- name: restart app
+  supervisorctl:
+    name: "{{ app_name }}"
+    state: restarted

@@ -1,0 +1,87 @@
+---
+# webapp_deploy/tasks/main.yml
+- name: Create application user
+  user:
+    name: "{{ app_user }}"
+    group: "{{ app_group }}"
+    home: "{{ app_home }}"
+    system: yes
+    shell: /bin/bash
+
+- name: Create application directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: '0755'
+  loop:
+    - "{{ app_home }}"
+    - "{{ app_home }}/logs"
+    - "{{ app_home }}/config"
+    - "{{ document_root }}"
+
+- name: Install required packages
+  package:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - nginx
+    - python3
+    - python3-pip
+    - supervisor
+
+- name: Configure nginx
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-available/{{ app_name }}
+    backup: yes
+  notify: restart nginx
+
+- name: Enable nginx site
+  file:
+    src: /etc/nginx/sites-available/{{ app_name }}
+    dest: /etc/nginx/sites-enabled/{{ app_name }}
+    state: link
+  notify: restart nginx
+
+- name: Remove default nginx site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: restart nginx
+
+- name: Configure supervisor
+  template:
+    src: supervisor.conf.j2
+    dest: /etc/supervisor/conf.d/{{ app_name }}.conf
+  notify: restart supervisor
+
+- name: Deploy application files
+  copy:
+    src: "{{ item }}"
+    dest: "{{ app_home }}/{{ item }}"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: '0644'
+  with_fileglob:
+    - "../files/app/*"
+  notify: restart app
+
+- name: Configure firewall
+  ufw:
+    rule: allow
+    port: "{{ item }}"
+  loop:
+    - "{{ web_port }}"
+    - "{{ web_ssl_port }}"
+  when: firewall_enabled | default(false)
+
+- name: Start and enable services
+  systemd:
+    name: "{{ item }}"
+    state: started
+    enabled: yes
+  loop:
+    - nginx
+    - supervisor
